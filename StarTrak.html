@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<link rel="stylesheet" href="./css/startrak.css">
+
+<title>StarTrak</title>
+
+</head>
+
+<body>
+
+<div class="header" id="header">
+	<h1>StarTrak</h1>
+</div>
+
+<div class="toolbar" id="toolbar">
+	<div class="toolbar-group">
+		<label class="field-label" for="planetSelect">Planet:</label>
+		<select id="planetSelect" class="serif-select">
+			<option value="Earth" selected>Earth</option>
+			<option value="Fégarð">Fégarð</option>
+		</select>
+	</div>
+</div>
+
+<div class="main">
+	<div class="left-sidebar">
+		<div id="leftTabContent">
+			<details class="expander" open>
+				<summary>Set place and time</summary>
+				<div class="expander-body">
+					<label class="field-label" for="daysBox">Days past new year:</label>
+					<input id="daysBox" type="text" class="serif-input" value="0" />
+
+					<label class="field-label" for="hoursBox">Hours after midnight:</label>
+					<input id="hoursBox" type="text" class="serif-input" value="0" />
+
+					<label class="field-label" for="latBox">Latitude:</label>
+					<div class="inline-row">
+						<input id="latBox" type="text" class="serif-input" value="0" />
+						<select id="latUnits" class="serif-select">
+							<option value="Degrees" selected>Degrees</option>
+							<option value="Radians">Radians</option>
+						</select>
+					</div>
+
+					<label class="field-label" for="lonBox">Longitude:</label>
+					<div class="inline-row">
+						<input id="lonBox" type="text" class="serif-input" value="0" />
+						<select id="lonUnits" class="serif-select">
+							<option value="Degrees" selected>Degrees</option>
+							<option value="Radians">Radians</option>
+						</select>
+					</div>
+
+					<button id="updatePlaceTimeBtn" type="button" class="serif-btn">Update</button>
+				</div>
+			</details>
+
+			<details class="expander" open>
+				<summary>Adjust visibility</summary>
+				<div class="expander-body">
+					<label class="field-label" for="maxVisSlider">
+						Maximum magnitude visible: <span id="maxVisVal" class="slider-value">(6)</span>
+					</label>
+					<div class="slider-wrap">
+						<input id="maxVisSlider" type="range" class="star-slider" min="0" max="10" step="1" value="6" />
+						<div class="slider-ticks" aria-hidden="true">
+							<span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span>
+						</div>
+					</div>
+
+					<label class="field-label" for="diffSlider">
+						Star size variation: <span id="diffVal" class="slider-value">(0.7)</span>
+					</label>
+					<div class="slider-wrap">
+						<input id="diffSlider" type="range" class="star-slider" min="0" max="1" step="0.1" value="0.7" />
+						<div class="slider-ticks" aria-hidden="true">
+							<span>0.0</span><span>0.2</span><span>0.5</span><span>0.8</span><span>1.0</span>
+						</div>
+					</div>
+
+					<button id="updateVisibilityBtn" type="button" class="serif-btn">Update</button>
+				</div>
+			</details>
+		</div>
+	</div>
+
+	<div class="map-pane">
+		<div class="viewbox">
+			<div class="map">
+				<div id="drawingCanvas" class="drawing-canvas" title="Click on sky chart"></div>
+				<div class="circle-border"></div>
+				<div id="compassOverlay" class="compass-overlay">
+					<span class="compass-label cardinal" data-angle="-90" data-radius="47.2">N</span>
+					<span class="compass-label cardinal" data-angle="90" data-radius="47.2">S</span>
+					<span class="compass-label cardinal" data-angle="0" data-radius="47.2">E</span>
+					<span class="compass-label cardinal" data-angle="180" data-radius="47.2">W</span>
+
+					<span class="compass-label diagonal" data-angle="-45" data-radius="47.2">NE</span>
+					<span class="compass-label diagonal" data-angle="45" data-radius="47.2">SE</span>
+					<span class="compass-label diagonal" data-angle="135" data-radius="47.2">SW</span>
+					<span class="compass-label diagonal" data-angle="-135" data-radius="47.2">NW</span>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="right-sidebar">
+		<div id="rightTabContent">
+			<details class="expander" open>
+				<summary>Add Star</summary>
+				<div class="expander-body">
+					<label class="field-label" for="starNameBox">Star Name:</label>
+					<input id="starNameBox" type="text" class="serif-input" value="-" />
+
+					<label class="field-label" for="raBox">Right Ascention:</label>
+					<div class="inline-row">
+						<input id="raBox" type="text" class="serif-input" value="0" />
+						<select id="raUnits" class="serif-select">
+							<option value="Degrees" selected>Degrees</option>
+							<option value="Radians">Radians</option>
+						</select>
+					</div>
+
+					<label class="field-label" for="decBox">Declination:</label>
+					<div class="inline-row">
+						<input id="decBox" type="text" class="serif-input" value="0" />
+						<select id="decUnits" class="serif-select">
+							<option value="Degrees" selected>Degrees</option>
+							<option value="Radians">Radians</option>
+						</select>
+					</div>
+
+					<label class="field-label" for="magBox">Magnitude:</label>
+					<input id="magBox" type="text" class="serif-input" value="3" />
+
+					<button id="addStarBtn" type="button" class="serif-btn">Add Star</button>
+					<div id="starStatus" class="status-note"></div>
+				</div>
+			</details>
+
+			<details class="expander" open>
+				<summary>Import / Export stars</summary>
+				<div class="expander-body">
+					<label class="field-label" for="csvFileInput">Import CSV:</label>
+					<input id="csvFileInput" type="file" accept=".csv,.txt" class="serif-input" />
+					<button id="exportStarsCsvBtn" type="button" class="serif-btn" style="width: 100%;">Export Shown Stars</button>
+				</div>
+			</details>
+		</div>
+	</div>
+</div>
+
+<!-- Star details & delete popup -->
+<div id="deletePopup" class="delete-popup" role="dialog" aria-label="Star details">
+	<div id="popupStarName" class="popup-line">Name: </div>
+	<div id="popupStarAlt" class="popup-line">Altitude: </div>
+	<div id="popupStarAz" class="popup-line">Azimuth: </div>
+	<button id="deleteStarBtn" type="button" class="popup-delete-btn">Delete Star</button>
+</div>
+
+<script src="./js/SkyObject_class.js" defer></script>
+<script src="./js/ViewPlanet_class.js" defer></script>
+
+<script src="./js/pagescript.js" defer></script>
+</body>
+</html>
