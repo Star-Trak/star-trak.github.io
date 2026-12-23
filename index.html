@@ -6,19 +6,21 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<link rel="stylesheet" href="./css/startrak.css">
+<link rel="stylesheet" href="./css/styles.css">
 
-<title>StarTrak</title>
+<title>Star-Trak</title>
 
 </head>
 
 <body>
 
 <div class="header" id="header">
-	<h1>StarTrak</h1>
+	<h1>Star-Trak</h1>
 </div>
 
 <div class="toolbar" id="toolbar">
+	<div class="toolbar-group"></div>
+
 	<div class="toolbar-group">
 		<label class="field-label" for="planetSelect">Planet:</label>
 		<select id="planetSelect" class="serif-select">
@@ -26,6 +28,13 @@
 			<option value="Fégarð">Fégarð</option>
 		</select>
 	</div>
+	
+	<div class="toolbar-group">
+		<label class="field-label" for="importInput">Import CSV:</label>
+		<input id="importInput" type="file" accept=".csv,.txt" class="serif-input" />
+		<button id="exportBtn" type="button" class="serif-btn" style="width: 100%;">Export Shown Stars</button>
+	</div>
+	
 </div>
 
 <div class="main">
@@ -58,11 +67,11 @@
 						</select>
 					</div>
 
-					<button id="updatePlaceTimeBtn" type="button" class="serif-btn">Update</button>
+					<button id="placeTimeBtn" type="button" class="serif-btn">Update</button>
 				</div>
 			</details>
 
-			<details class="expander" open>
+			<details class="expander">
 				<summary>Adjust visibility</summary>
 				<div class="expander-body">
 					<label class="field-label" for="maxVisSlider">
@@ -75,17 +84,17 @@
 						</div>
 					</div>
 
-					<label class="field-label" for="diffSlider">
-						Star size variation: <span id="diffVal" class="slider-value">(0.7)</span>
+					<label class="field-label" for="sizeVarSlider">
+						Star size variation: <span id="sizeVarVal" class="slider-value">(0.7)</span>
 					</label>
 					<div class="slider-wrap">
-						<input id="diffSlider" type="range" class="star-slider" min="0" max="1" step="0.1" value="0.7" />
+						<input id="sizeVarSlider" type="range" class="star-slider" min="0" max="1" step="0.1" value="0.7" />
 						<div class="slider-ticks" aria-hidden="true">
 							<span>0.0</span><span>0.2</span><span>0.5</span><span>0.8</span><span>1.0</span>
 						</div>
 					</div>
 
-					<button id="updateVisibilityBtn" type="button" class="serif-btn">Update</button>
+					<button id="visibilityBtn" type="button" class="serif-btn">Update</button>
 				</div>
 			</details>
 		</div>
@@ -94,7 +103,7 @@
 	<div class="map-pane">
 		<div class="viewbox">
 			<div class="map">
-				<div id="drawingCanvas" class="drawing-canvas" title="Click on sky chart"></div>
+				<div id="drawingCanvas" class="drawing-canvas"></div>
 				<div class="circle-border"></div>
 				<div id="compassOverlay" class="compass-overlay">
 					<span class="compass-label cardinal" data-angle="-90" data-radius="47.2">N</span>
@@ -116,8 +125,8 @@
 			<details class="expander" open>
 				<summary>Add Star</summary>
 				<div class="expander-body">
-					<label class="field-label" for="starNameBox">Star Name:</label>
-					<input id="starNameBox" type="text" class="serif-input" value="-" />
+					<label class="field-label" for="nameBox">Star Name:</label>
+					<input id="nameBox" type="text" class="serif-input" value="-" />
 
 					<label class="field-label" for="raBox">Right Ascention:</label>
 					<div class="inline-row">
@@ -144,30 +153,33 @@
 					<div id="starStatus" class="status-note"></div>
 				</div>
 			</details>
-
+			
 			<details class="expander" open>
-				<summary>Import / Export stars</summary>
+				<summary>Clear Map</summary>
 				<div class="expander-body">
-					<label class="field-label" for="csvFileInput">Import CSV:</label>
-					<input id="csvFileInput" type="file" accept=".csv,.txt" class="serif-input" />
-					<button id="exportStarsCsvBtn" type="button" class="serif-btn" style="width: 100%;">Export Shown Stars</button>
+					<button id="clearBtn" type="button" class="popup-delete-btn">Delete All Stars</button>
 				</div>
 			</details>
+
 		</div>
 	</div>
 </div>
 
-<!-- Star details & delete popup -->
-<div id="deletePopup" class="delete-popup" role="dialog" aria-label="Star details">
-	<div id="popupStarName" class="popup-line">Name: </div>
-	<div id="popupStarAlt" class="popup-line">Altitude: </div>
-	<div id="popupStarAz" class="popup-line">Azimuth: </div>
+<!-- ==================== POPUP ==================== -->
+
+<div id="starPopup" class="star-popup" role="dialog" aria-label="Star details">
+	<div id="popupName" class="popup-line">Name: </div>
+	<div id="popupAlt" class="popup-line">Altitude: </div>
+	<div id="popupAz" class="popup-line">Azimuth: </div>
 	<button id="deleteStarBtn" type="button" class="popup-delete-btn">Delete Star</button>
 </div>
 
 <script src="./js/SkyObject_class.js" defer></script>
 <script src="./js/ViewPlanet_class.js" defer></script>
 
-<script src="./js/pagescript.js" defer></script>
+<script src="./js/pagesetup.js" defer></script>
+
+<script src="./js/csvReader.js" defer></script>
+<script src="./js/csvWriter.js" defer></script>
 </body>
 </html>
