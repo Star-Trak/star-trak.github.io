@@ -4,7 +4,7 @@ class ViewPlanet {
 		this.hoursPerSolar = hoursSol;
 		this.greenwichAtEpoch = cIn;
 		this.filePath = filePathIn;
-		this.sunOrbitAngVel = TWO_PI / daysYr;
+		this.sunOrbitAngVel = (2 * Math.PI) / daysYr;
 	}
 
 	calcUtcH(localH, lon) {
@@ -15,7 +15,7 @@ class ViewPlanet {
 		const siderealPerSolar = 1.0 + (1.0 / this.daysPerYr);
 		const totalSolHours = (D * this.hoursPerSolar) + H;
 		const gstH = this.greenwichAtEpoch + ((siderealPerSolar * totalSolHours) % this.hoursPerSolar);
-		return TWO_PI * (gstH / this.hoursPerSolar);
+		return (2 * Math.PI) * (gstH / this.hoursPerSolar);
 	}
 
 	calcDaysSinceEpoch(D, H) {

@@ -11,8 +11,8 @@ class SkyObject {
 	}
 
 	calcHA(GST, longitude) {
-		const LST = (GST + longitude) % TWO_PI;
-		this.HA = (LST - this.RA) % TWO_PI;
+		const LST = (GST + longitude) % (2 * Math.PI);
+		this.HA = (LST - this.RA) % (2 * Math.PI);
 	}
 
 	calcAlt(latitude) {
