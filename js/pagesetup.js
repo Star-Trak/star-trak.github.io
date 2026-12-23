@@ -1,4 +1,3 @@
-const TWO_PI = 2 * Math.PI;
 const LOGICAL_SIZE = 360;
 const MAP_RADIUS = 90;
 
@@ -12,16 +11,32 @@ let starsList = [
 	new Star("Deneb", degToRad(310.358), degToRad(45.280), 1.25)
 ];
 
+// Planets matching Create_Planets() in MainWindow.xaml.cs
+const planets = {
+	"Fégarð": new ViewPlanet(288, 24, 0, "stars.csv"),
+	"Earth": new ViewPlanet(365.2422, 24, 6.697375, "hyg_v42.csv")
+};
+
 const drawingCanvas = document.getElementById("drawingCanvas");
-const deletePopup = document.getElementById("deletePopup");
-const popupStarName = document.getElementById("popupStarName");
-const popupStarAlt = document.getElementById("popupStarAlt");
-const popupStarAz = document.getElementById("popupStarAz");
+const starPopup = document.getElementById("starPopup");
+const popupName = document.getElementById("popupName");
+const popupAlt = document.getElementById("popupAlt");
+const popupAz = document.getElementById("popupAz");
 const starStatus = document.getElementById("starStatus");
 
 let selectedDot = null;
 let selectedStarObj = null;
 
+
+// ============================== HELPERS ==============================
+
+function degToRad(deg) {
+	return deg * (Math.PI / 180);
+}
+
+function radToDeg(rad) {
+	return rad * (180 / Math.PI);
+}
 
 // ================================================== STAR MAP ==================================================
 
@@ -65,7 +80,7 @@ function readObserverInputs() {
 	if (document.getElementById("lonUnits").value === "Degrees") lon = degToRad(lon);
 
 	const maxVis = parseFloat(document.getElementById("maxVisSlider").value);
-	const diff = parseFloat(document.getElementById("diffSlider").value);
+	const sizeVar = parseFloat(document.getElementById("sizeVarSlider").value);
 	const planetName = document.getElementById("planetSelect").value;
 	const planet = planets[planetName];
 
@@ -75,10 +90,21 @@ function readObserverInputs() {
 		GST = planet.calcGST(d, utcH);
 	}
 
-	return { d, localH, lat, lon, maxVis, diff, GST };
+	return { d, localH, lat, lon, maxVis, sizeVar, GST };
 }
 
 // ============================== STAR INFO POPUPS ==============================
+
+function showPopup(dotEl, starObj) {
+	const rect = dotEl.getBoundingClientRect();
+	popupName.textContent = `Name: ${starObj.name}`;
+	popupAlt.textContent = `Altitude: ${radToDeg(starObj.alt).toFixed(2)}°`;
+	popupAz.textContent = `Azimuth: ${radToDeg(starObj.az).toFixed(2)}°`;
+
+	starPopup.style.left = `${Math.round(rect.left)}px`;
+	starPopup.style.top = `${Math.round(rect.bottom + 4)}px`;
+	starPopup.classList.add("open");
+}
 
 function closePopup() {
 	if (selectedDot) {
@@ -86,18 +112,7 @@ function closePopup() {
 		selectedDot = null;
 	}
 	selectedStarObj = null;
-	deletePopup.classList.remove("open");
-}
-
-function showPopupForStar(dotEl, starObj) {
-	const rect = dotEl.getBoundingClientRect();
-	popupStarName.textContent = `Name: ${starObj.name}`;
-	popupStarAlt.textContent = `Altitude: ${radToDeg(starObj.alt).toFixed(2)}°`;
-	popupStarAz.textContent = `Azimuth: ${radToDeg(starObj.az).toFixed(2)}°`;
-
-	deletePopup.style.left = `${Math.round(rect.left)}px`;
-	deletePopup.style.top = `${Math.round(rect.bottom + 4)}px`;
-	deletePopup.classList.add("open");
+	starPopup.classList.remove("open");
 }
 
 // ============================== DRAW STARS ON MAP ==============================
@@ -107,7 +122,7 @@ function drawStar(newStar, dispAll, env) {
 
 	const denom = Math.max(0.1, env.maxVis - (-1.5));
 	const ratio = Math.max(0, (env.maxVis - newStar.mag) / denom);
-	const logicalSize = Math.max(1.2, env.maxVis * Math.pow(ratio, env.diff));
+	const logicalSize = Math.max(1.2, env.maxVis * Math.pow(ratio, env.sizeVar));
 
 	newStar.calcPos1(env.GST, env.lon, env.lat);
 
@@ -137,7 +152,7 @@ function drawStar(newStar, dispAll, env) {
 			selectedDot = dot;
 			selectedStarObj = newStar;
 			dot.classList.add("selected");
-			showPopupForStar(dot, newStar);
+			showPopup(dot, newStar);
 		});
 
 		drawingCanvas.appendChild(dot);
@@ -168,19 +183,24 @@ function displayAllStars() {
 
 function updateSliderLabels() {
 	document.getElementById("maxVisVal").textContent = `(${document.getElementById("maxVisSlider").value})`;
-	document.getElementById("diffVal").textContent = `(${document.getElementById("diffSlider").value})`;
+	document.getElementById("sizeVarVal").textContent = `(${document.getElementById("sizeVarSlider").value})`;
 }
 
 
 // ================================================== EVENT LISTENERS ==================================================
 
-document.getElementById("updatePlaceTimeBtn").addEventListener("click", () => {
+document.getElementById("placeTimeBtn").addEventListener("click", () => {
 	starStatus.textContent = "";
 	displayAllStars();
 });
 
-document.getElementById("updateVisibilityBtn").addEventListener("click", () => {
+document.getElementById("visibilityBtn").addEventListener("click", () => {
 	starStatus.textContent = "";
+	displayAllStars();
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+	starsList = [];
 	displayAllStars();
 });
 
@@ -189,7 +209,7 @@ document.getElementById("maxVisSlider").addEventListener("input", () => {
 	displayAllStars();
 });
 
-document.getElementById("diffSlider").addEventListener("input", () => {
+document.getElementById("sizeVarSlider").addEventListener("input", () => {
 	updateSliderLabels();
 	displayAllStars();
 });
@@ -200,7 +220,7 @@ document.getElementById("planetSelect").addEventListener("change", () => {
 });
 
 document.getElementById("addStarBtn").addEventListener("click", () => {
-	const nameVal = document.getElementById("starNameBox").value;
+	const nameVal = document.getElementById("nameBox").value;
 	let ra = parseFloat(document.getElementById("raBox").value);
 	let dec = parseFloat(document.getElementById("decBox").value);
 	const mag = parseFloat(document.getElementById("magBox").value);
@@ -241,7 +261,7 @@ drawingCanvas.addEventListener("click", () => {
 });
 
 document.addEventListener("click", (e) => {
-	if (!deletePopup.contains(e.target) && !e.target.classList.contains("star-dot")) {
+	if (!starPopup.contains(e.target) && !e.target.classList.contains("star-dot")) {
 		closePopup();
 	}
 });
