@@ -276,7 +276,7 @@ button.serif-btn {
 	font-weight: 600;
 }
 
-.delete-popup {
+.star-popup {
 	position: fixed;
 	display: none;
 	background-color: #fff;
@@ -290,7 +290,7 @@ button.serif-btn {
 	min-width: 155px;
 }
 
-.delete-popup.open {
+.star-popup.open {
 	display: block;
 }
 
