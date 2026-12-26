@@ -11,10 +11,40 @@ let starsList = [
 	new Star("Deneb", degToRad(310.358), degToRad(45.280), 1.25)
 ];
 
+const earthCal = [
+			["January", 31],
+			["February", 29],
+			["March", 31],
+			["April", 30],
+			["May", 31],
+			["June", 30],
+			["July", 31],
+			["August", 31],
+			["September", 30],
+			["October", 31],
+			["November", 30],
+			["December", 31]
+		];
+		
+const fegardCal = [
+			["Gormánuður", 24],
+			["Ýlir", 24],
+			["Mörsugur", 24],
+			["Þorri", 24],
+			["Góa", 24],
+			["Einmánuður", 24],
+			["Harpa", 24],
+			["Skerpla", 24],
+			["Sólmánuður", 24],
+			["Heyannir", 24],
+			["Tvímánuður", 24],
+			["Haustmánuður", 24]
+		];
+		
 // Planets matching Create_Planets() in MainWindow.xaml.cs
 const planets = {
-	"Fégarð": new ViewPlanet(288, 24, 0, "stars.csv"),
-	"Earth": new ViewPlanet(365.2422, 24, 6.697375, "hyg_v42.csv")
+	"Fégarð": new ViewPlanet(288, 288, 24, 0, fegardCal, 519),
+	"Earth": new ViewPlanet(365.2422, 365.2564, 24, 6.697375, earthCal, 2026)
 };
 
 const drawingCanvas = document.getElementById("drawingCanvas");
@@ -24,8 +54,25 @@ const popupAlt = document.getElementById("popupAlt");
 const popupAz = document.getElementById("popupAz");
 const starStatus = document.getElementById("starStatus");
 
+const openAddStarBtn = document.getElementById("openAddStarBtn");
+const addStarForm = document.getElementById("addStarForm");
+const confirmAddStarBtn = document.getElementById("confirmAddStarBtn");
+const cancelAddStarBtn = document.getElementById("cancelAddStarBtn");
+const nameBox = document.getElementById("nameBox");
+const raBox = document.getElementById("raBox");
+const raUnits = document.getElementById("raUnits");
+const decBox = document.getElementById("decBox");
+const decUnits = document.getElementById("decUnits");
+const magSlider = document.getElementById("magSlider");
+const magVal = document.getElementById("magVal");
+
 let selectedDot = null;
 let selectedStarObj = null;
+let isAddingStar = false;
+let draftStar = null;
+
+let planetName = document.getElementById("planetSelect").value;
+let planet = planets[planetName];
 
 
 // ============================== HELPERS ==============================
@@ -36,6 +83,22 @@ function degToRad(deg) {
 
 function radToDeg(rad) {
 	return rad * (180 / Math.PI);
+}
+
+function clamp(val, min, max) {
+	return Math.max(min, Math.min(max, val));
+}
+
+function normalizeTwoPi(rad) {
+	const twoPi = 2 * Math.PI;
+	return ((rad % twoPi) + twoPi) % twoPi;
+}
+
+function normalizeSignedPi(rad) {
+	const twoPi = 2 * Math.PI;
+	let wrapped = ((rad + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
+	if (wrapped === -Math.PI) wrapped = Math.PI;
+	return wrapped;
 }
 
 // ================================================== STAR MAP ==================================================
@@ -69,28 +132,67 @@ function drawCenter() {
 // ============================== GET TIME & PLACE ==============================
 
 function readObserverInputs() {
-	const d = parseFloat(document.getElementById("daysBox").value);
-	const localH = parseFloat(document.getElementById("hoursBox").value);
+	const d = parseFloat(document.getElementById("daySelect").value);
+	const m = parseFloat(document.getElementById("monthSelect").value);
+	const y = parseFloat(document.getElementById("yearBox").value);
+	
+	const t = document.getElementById("timeBox").value;
+	let[h, mins] = t.split(":").map(Number);
+	
 	let lat = parseFloat(document.getElementById("latBox").value);
 	let lon = parseFloat(document.getElementById("lonBox").value);
 
-	if ([d, localH, lat, lon].some(Number.isNaN)) return null;
+	if ([d, m, y, h, mins, lat, lon].some(Number.isNaN)) return null;
+	
+	const daysPastRef = calcDaysSinceRef(d, m, y);
+	const hrsPastRef = h + (mins / 60);
 
 	if (document.getElementById("latUnits").value === "Degrees") lat = degToRad(lat);
 	if (document.getElementById("lonUnits").value === "Degrees") lon = degToRad(lon);
 
 	const maxVis = parseFloat(document.getElementById("maxVisSlider").value);
 	const sizeVar = parseFloat(document.getElementById("sizeVarSlider").value);
-	const planetName = document.getElementById("planetSelect").value;
-	const planet = planets[planetName];
 
-	let GST = 0;
-	if (planet) {
-		const utcH = planet.calcUtcH(localH, lon);
-		GST = planet.calcGST(d, utcH);
+	const utcH = planet.calcUtcH(hrsPastRef, lon);
+	const GST = planet.calcGST(daysPastRef, utcH);
+
+	return { daysPastRef, hrsPastRef, lat, lon, maxVis, sizeVar, GST };
+}
+
+function calcDaysSinceRef(d, m, y) {
+	let days = d - 1;
+	let leap = true;
+	
+	if (planetName === "Earth") {
+		const yrs = y - 2000;
+		const leapYrs = Math.ceil(yrs / 4);
+	
+		leap = isLeap(y);
+		
+		days += (yrs * 365) + leapYrs;
 	}
+	
+	for (let i = 0; i < 12; i++) {
+		if (m === i) {
+			return days;
+		} else {
+			days += planet.calendar[i][1]
+			
+			if (!leap && m === 2) {
+				days -= 1
+			}
+		}
+	}
+	
+	return days;
+}
 
-	return { d, localH, lat, lon, maxVis, sizeVar, GST };
+function isLeap(y) {
+	if ((y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0)) {
+		return true;
+	} else {
+		return false;
+	}
 }
 
 // ============================== STAR INFO POPUPS ==============================
@@ -176,6 +278,8 @@ function displayAllStars() {
 	for (const star of starsList) {
 		drawStar(star, true, env);
 	}
+	
+	renderDraftPreview();
 }
 
 
@@ -184,6 +288,7 @@ function displayAllStars() {
 function updateSliderLabels() {
 	document.getElementById("maxVisVal").textContent = `(${document.getElementById("maxVisSlider").value})`;
 	document.getElementById("sizeVarVal").textContent = `(${document.getElementById("sizeVarSlider").value})`;
+	magVal.textContent = `(${magSlider.value})`;
 }
 
 
@@ -215,35 +320,89 @@ document.getElementById("sizeVarSlider").addEventListener("input", () => {
 });
 
 document.getElementById("planetSelect").addEventListener("change", () => {
+	planetName = document.getElementById("planetSelect").value;
+	planet = planets[planetName];
+	yearBox.value = planet.currentYr;
 	starStatus.textContent = "";
 	displayAllStars();
 });
 
-document.getElementById("addStarBtn").addEventListener("click", () => {
-	const nameVal = document.getElementById("nameBox").value;
-	let ra = parseFloat(document.getElementById("raBox").value);
-	let dec = parseFloat(document.getElementById("decBox").value);
-	const mag = parseFloat(document.getElementById("magBox").value);
+openAddStarBtn.addEventListener("click", () => {
+	enterAddStarMode();
+});
 
-	if ([ra, dec, mag].some(Number.isNaN)) {
-		starStatus.textContent = "Please enter valid numbers for RA, Declination, and Magnitude.";
+cancelAddStarBtn.addEventListener("click", () => {
+	exitAddStarMode();
+	starStatus.textContent = "";
+});
+
+magSlider.addEventListener("input", () => {
+	updateSliderLabels();
+	renderDraftPreview();
+});
+
+nameBox.addEventListener("input", () => {
+	if (draftStar) {
+		const trimmed = nameBox.value.trim();
+		draftStar.name = (!trimmed || trimmed === "-") ? "Unnamed" : trimmed;
+	}
+});
+
+raBox.addEventListener("input", () => {
+	if (!isAddingStar || !draftStar) return;
+	const coords = readDraftRaDecInputs();
+	if (coords) {
+		draftStar.RA = coords.ra;
+		draftStar.dec = coords.dec;
+		renderDraftPreview();
+	}
+});
+
+decBox.addEventListener("input", () => {
+	if (!isAddingStar || !draftStar) return;
+	const coords = readDraftRaDecInputs();
+	if (coords) {
+		draftStar.RA = coords.ra;
+		draftStar.dec = coords.dec;
+		renderDraftPreview();
+	}
+});
+
+raUnits.addEventListener("change", () => {
+	if (!draftStar) return;
+	setRaDecInputs(draftStar.RA, draftStar.dec);
+});
+
+decUnits.addEventListener("change", () => {
+	if (!draftStar) return;
+	setRaDecInputs(draftStar.RA, draftStar.dec);
+});
+
+confirmAddStarBtn.addEventListener("click", () => {
+	const coords = readDraftRaDecInputs();
+	const mag = parseFloat(magSlider.value);
+
+	if (!coords || Number.isNaN(mag)) {
+		starStatus.textContent = "Please enter valid numbers for RA and Declination.";
 		return;
 	}
 
-	if (document.getElementById("raUnits").value === "Degrees") ra = degToRad(ra);
-	if (document.getElementById("decUnits").value === "Degrees") dec = degToRad(dec);
+	const env = readObserverInputs();
+	if (!env) {
+		starStatus.textContent = "Please enter valid place and time values.";
+		return;
+	}
 
-	const newStar = new Star(nameVal, ra, dec, mag);
+	const newStar = new Star(nameBox.value, coords.ra, coords.dec, mag);
 	starsList.push(newStar);
 
-	const env = readObserverInputs();
-	if (!env) return;
+	exitAddStarMode();
+	displayAllStars();
 
-	starStatus.textContent = "";
-	const visible = drawStar(newStar, false, env);
-	if (visible) {
-		starStatus.textContent = `Added "${newStar.name}" to sky map.`;
-	}
+	newStar.calcPos1(env.GST, env.lon, env.lat);
+	starStatus.textContent = newStar.isVisible
+		? `Added "${newStar.name}" to sky map.`
+		: `Added "${newStar.name}" (not above horizon at current place and time).`;
 });
 
 document.getElementById("deleteStarBtn").addEventListener("click", () => {
@@ -256,8 +415,37 @@ document.getElementById("deleteStarBtn").addEventListener("click", () => {
 	closePopup();
 });
 
-drawingCanvas.addEventListener("click", () => {
+drawingCanvas.addEventListener("click", (e) => {
 	closePopup();
+
+	if (!isAddingStar) return;
+
+	const env = readObserverInputs();
+	if (!env) {
+		starStatus.textContent = "Please enter valid place and time values before picking a position.";
+		return;
+	}
+
+	const rect = drawingCanvas.getBoundingClientRect();
+	const scale = getScaleFactor();
+	const pxX = e.clientX - rect.left;
+	const pxY = e.clientY - rect.top;
+
+	const sx = (pxX / scale) - 180;
+	const sy = (pxY / scale) - 180;
+
+	const { ra, dec } = screenToRaDec(sx, sy, env);
+	setRaDecInputs(ra, dec);
+
+	if (!draftStar) {
+		draftStar = new Star(nameBox.value, ra, dec, parseFloat(magSlider.value));
+	} else {
+		draftStar.RA = ra;
+		draftStar.dec = dec;
+		draftStar.mag = parseFloat(magSlider.value);
+	}
+
+	renderDraftPreview();
 });
 
 document.addEventListener("click", (e) => {
@@ -271,5 +459,6 @@ window.addEventListener("resize", () => {
 });
 
 // Initial render
+yearBox.value = planet.currentYr;
 updateSliderLabels();
 displayAllStars();
