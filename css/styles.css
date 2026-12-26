@@ -276,6 +276,23 @@ button.serif-btn {
 	font-weight: 600;
 }
 
+.add-star-form {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 6px;
+}
+
+.draft-star-dot {
+	position: absolute;
+	border-radius: 50%;
+	background-color: #38bdf8;
+	border: 2px solid #ffffff;
+	box-shadow: 0 0 8px rgba(56, 189, 248, 0.95);
+	pointer-events: none;
+	z-index: 4;
+}
+
 .star-popup {
 	position: fixed;
 	display: none;
