@@ -334,7 +334,7 @@ magSlider.addEventListener("input", () => {
 nameBox.addEventListener("input", () => {
 	if (draftStar) {
 		const trimmed = nameBox.value.trim();
-		draftStar.name = (!trimmed || trimmed === "-") ? "Unnamed" : trimmed;
+		draftStar.name = (!trimmed || trimmed === "-") ? "" : trimmed;
 	}
 });
 
