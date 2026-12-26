@@ -1,16 +1,6 @@
 const LOGICAL_SIZE = 360;
 const MAP_RADIUS = 90;
 
-// Sample starter stars so the sky map is populated immediately
-let starsList = [
-	new Star("Sirius", degToRad(101.287), degToRad(-16.716), -1.46),
-	new Star("Vega", degToRad(279.234), degToRad(38.784), 0.03),
-	new Star("Polaris", degToRad(37.954), degToRad(89.264), 1.98),
-	new Star("Altair", degToRad(297.696), degToRad(8.868), 0.77),
-	new Star("Betelgeuse", degToRad(88.793), degToRad(7.407), 0.42),
-	new Star("Deneb", degToRad(310.358), degToRad(45.280), 1.25)
-];
-
 const earthCal = [
 			["January", 31],
 			["February", 29],
